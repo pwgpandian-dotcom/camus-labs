@@ -40,9 +40,14 @@ const nextConfig: NextConfig = {
 
   // Older "OS" product pages now live as Camus app pages.
   async redirects() {
-    return [
+    const legacy = [
       ["foodos", "restaurant-pos"], ["careos", "clinic"], ["stayos", "stay"], ["pawnos", "gold-loan"], ["jewelos", "jewel"],
     ].map(([from, to]) => ({ source: `/products/${from}`, destination: `/apps/${to}`, permanent: true }));
+    return [
+      // Old vercel.app address → official domain.
+      { source: "/:path*", has: [{ type: "host" as const, value: "camus-labs.vercel.app" }], destination: "https://camuslabs.in/:path*", permanent: true },
+      ...legacy,
+    ];
   },
 
   async headers() {
