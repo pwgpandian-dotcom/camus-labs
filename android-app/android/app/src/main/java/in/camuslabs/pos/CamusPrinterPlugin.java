@@ -197,7 +197,7 @@ public class CamusPrinterPlugin extends Plugin {
         closeBt(addr);
         BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
         if (a == null || !a.isEnabled()) throw new Exception("Bluetooth is off");
-        a.cancelDiscovery();
+        try { a.cancelDiscovery(); } catch (SecurityException ignored) {}   // Android 12+: needs SCAN permission, not required to print
         BluetoothDevice d = a.getRemoteDevice(addr);
         try { s = d.createRfcommSocketToServiceRecord(SPP); s.connect(); }
         catch (Exception e) {      // some cheap printers only answer the insecure channel
