@@ -16,7 +16,7 @@ jobs:
         with: { node-version: '20' }
       - name: Install Capacitor
         working-directory: android-app
-        run: npm ci --no-audit --no-fund
+        run: npm ci --no-audit --no-fund && npx cap sync android
       - name: Build APK
         working-directory: android-app/android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
