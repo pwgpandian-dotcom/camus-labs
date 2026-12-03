@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Camus POS</string>
+    <string name="title_activity_main">Camus POS</string>
+    <string name="package_name">in.camuslabs.pos</string>
+    <string name="custom_url_scheme">in.camuslabs.pos</string>
+</resources>

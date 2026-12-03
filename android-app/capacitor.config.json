@@ -1,0 +1,3 @@
+{ "appId": "in.camuslabs.pos", "appName": "Camus POS", "webDir": "www",
+  "server": { "url": "https://aurum-pos-red.vercel.app", "cleartext": false, "androidScheme": "https" },
+  "android": { "allowMixedContent": false } }

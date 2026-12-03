@@ -1,0 +1,30 @@
+name: Build Camus POS Android app
+on:
+  push:
+    branches: [camus-pos-android]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Install Capacitor
+        working-directory: android-app
+        run: npm ci --no-audit --no-fund
+      - name: Build APK
+        working-directory: android-app/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Publish APK
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android-app/android/app/build/outputs/apk/debug/app-debug.apk camus-pos.apk
+          gh release delete camus-pos-latest --yes --cleanup-tag || true
+          gh release create camus-pos-latest camus-pos.apk --title "Camus POS Android app" --notes "Build ${{ github.sha }}" --target ${{ github.sha }}
+      - uses: actions/upload-artifact@v4
+        with: { name: camus-pos-apk, path: camus-pos.apk }
