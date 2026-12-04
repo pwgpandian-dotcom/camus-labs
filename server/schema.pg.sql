@@ -232,3 +232,45 @@ ALTER TABLE purchases ADD COLUMN IF NOT EXISTS lines TEXT NULL;
 ALTER TABLE purchases ADD COLUMN IF NOT EXISTS approved_by INT NULL;
 ALTER TABLE purchases ADD COLUMN IF NOT EXISTS approved_at TIMESTAMP NULL;
 ALTER TABLE purchases ADD COLUMN IF NOT EXISTS reject_reason VARCHAR(160) NULL;
+
+-- Money in vs money out + staff attendance (finance.js)
+CREATE TABLE IF NOT EXISTS market_rates (
+  id SERIAL PRIMARY KEY,
+  branch_id INT NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  unit VARCHAR(12) NOT NULL DEFAULT 'kg',
+  category VARCHAR(40) NOT NULL DEFAULT 'Raw material',
+  rate NUMERIC(12,2) NOT NULL DEFAULT 0,
+  active SMALLINT NOT NULL DEFAULT 1,
+  updated_by INT NULL,
+  updated_at TIMESTAMP DEFAULT LOCALTIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS market_rates_branch ON market_rates (branch_id);
+
+CREATE TABLE IF NOT EXISTS expenses (
+  id BIGSERIAL PRIMARY KEY,
+  branch_id INT NOT NULL,
+  day DATE NOT NULL,
+  category VARCHAR(40) NOT NULL,
+  rate_id INT NULL,
+  name VARCHAR(80) NOT NULL,
+  qty NUMERIC(12,3) NULL,
+  unit VARCHAR(12) NULL,
+  amount NUMERIC(12,2) NOT NULL,
+  market_rate NUMERIC(12,2) NULL,
+  market_amount NUMERIC(12,2) NULL,
+  note VARCHAR(160) NULL,
+  staff_id INT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT LOCALTIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS expenses_branch_day ON expenses (branch_id, day);
+
+CREATE TABLE IF NOT EXISTS attendance (
+  branch_id INT NOT NULL,
+  day DATE NOT NULL,
+  staff_id INT NOT NULL,
+  status CHAR(1) NOT NULL,
+  marked_by INT NULL,
+  updated_at TIMESTAMP DEFAULT LOCALTIMESTAMP,
+  PRIMARY KEY (branch_id, day, staff_id)
+);
