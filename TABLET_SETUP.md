@@ -25,6 +25,22 @@ Stop Android from killing the server (Samsung):
 - Settings → Device care → Auto optimisation / auto restart → **off** (or set it to a time the cafe is closed).
 - Keep the tablet on the charger.
 
+### Stop Android from killing the server (do once — very important)
+Android 12+ has a "phantom process killer" that closes Termux when it runs many background processes.
+1. Settings → About tablet → Software information → tap **Build number** 7 times.
+2. Settings → Developer options → if you see **Disable child process restrictions**, turn it **ON**.
+3. Also run the fix (Developer options → **Wireless debugging** ON, use split screen with Termux):
+```bash
+bash ~/pos-server/scripts/termux/fix-android.sh
+```
+It asks for the pairing port + code and the connection port shown in Wireless debugging. At the end it must say `false`.
+
+### One "Aurum POS" button that always works
+Install **Termux:Widget** (F-Droid). Long-press the home screen → Widgets → Termux:Widget → choose **Aurum POS**.
+Tapping it starts the server if it is not running, then opens the POS. Use it instead of the Chrome icon.
+(Termux → Android settings → Apps → Termux → **Appear on top / Display over other apps** → Allow.)
+Opening Termux also restarts the POS automatically if it was closed.
+
 ## 2. One command setup (inside Termux)
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pwgpandian-dotcom/camus-labs/aurum-tablet-server/scripts/termux/install.sh | bash
@@ -70,7 +86,7 @@ Daily commands:
 | Stop all | `bash ~/pos-server/scripts/termux/stop.sh` |
 | Start all | `bash ~/pos-server/scripts/termux/start.sh` |
 | Update to new version (auto backup + undo if it fails) | `bash ~/pos-server/scripts/termux/update.sh` |
-| See server logs | `tail -n 50 $PREFIX/var/log/sv/pos-server/current` |
+| See server logs | `tail -n 50 ~/pos-logs/pos-server.log` |
 
 ## 5. Two printers
 **Bluetooth (today):** Aurum → Settings → Printer → Bill printer: Bluetooth → pick printer. Kitchen (KOT) printer: Bluetooth → pick the 2nd printer. Test print each.

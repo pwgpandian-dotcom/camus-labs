@@ -14,5 +14,5 @@ if curl -fsS -m 10 http://127.0.0.1:4100/api/health >/dev/null; then
 else
   echo "New version did not start. Going back to the old version..."
   git checkout -q "$OLD"; npm ci --omit=dev --no-audit --no-fund >/dev/null; (cd apps/aurum && npm ci --omit=dev --no-audit --no-fund >/dev/null)
-  sv restart pos-server; echo "Rolled back. Send the log to support: tail -n 80 \$PREFIX/var/log/sv/pos-server/current"
+  sv restart pos-server; echo "Rolled back. Send the log to support: tail -n 80 \~/pos-logs/pos-server.log"
 fi

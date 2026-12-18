@@ -8,27 +8,26 @@
 #   bash tunnel.sh off             -> stop it
 export SVDIR="${SVDIR:-$PREFIX/var/service}"
 set -e
-SV="$PREFIX/var/service"; LOGS="$PREFIX/var/log/sv"
+SV="$PREFIX/var/service"; LOGS="$HOME/pos-logs"
 if [ "$1" = "off" ]; then
   sv down pos-tunnel 2>/dev/null || true; touch "$SV/pos-tunnel/down" 2>/dev/null || true
   echo "Tunnel stopped."; exit 0
 fi
 command -v cloudflared >/dev/null || pkg install -y cloudflared
-mkdir -p "$SV/pos-tunnel/log" "$LOGS/pos-tunnel"
+mkdir -p "$SV/pos-tunnel" "$LOGS"; rm -rf "$SV/pos-tunnel/log"
 if [ -n "$1" ]; then
   printf '%s' "$1" > "$HOME/.pos-tunnel-token"; chmod 600 "$HOME/.pos-tunnel-token"
 fi
 cat > "$SV/pos-tunnel/run" <<'RUN'
 #!/data/data/com.termux/files/usr/bin/sh
+exec >>"$HOME/pos-logs/tunnel.log" 2>&1
 if [ -s "$HOME/.pos-tunnel-token" ]; then
   exec cloudflared tunnel --no-autoupdate run --token "$(cat "$HOME/.pos-tunnel-token")" 2>&1
 fi
 exec cloudflared tunnel --no-autoupdate --url http://127.0.0.1:4000 2>&1
 RUN
 printf '#!/data/data/com.termux/files/usr/bin/sh\nsleep 10\n' > "$SV/pos-tunnel/finish"
-printf 's1000000\nn5\n' > "$LOGS/pos-tunnel/config"
-printf '#!/data/data/com.termux/files/usr/bin/sh\nexec svlogd -tt "%s"\n' "$LOGS/pos-tunnel" > "$SV/pos-tunnel/log/run"
-chmod +x "$SV/pos-tunnel/run" "$SV/pos-tunnel/finish" "$SV/pos-tunnel/log/run"
+chmod +x "$SV/pos-tunnel/run" "$SV/pos-tunnel/finish"
 rm -f "$SV/pos-tunnel/down"
 sv-enable pos-tunnel >/dev/null 2>&1 || true
 sv restart pos-tunnel >/dev/null 2>&1 || sv up pos-tunnel >/dev/null 2>&1 || true

@@ -18,5 +18,5 @@ if [ -d "$PREFIX/var/service/pos-tunnel" ] && [ ! -f "$PREFIX/var/service/pos-tu
   else echo " Claude (MCP)     : $(bash "$APP/scripts/termux/mcp-url.sh" 2>/dev/null || echo 'tunnel starting...')"; fi
 else echo " Claude (MCP)     : off  (turn on: bash ~/pos-server/scripts/termux/tunnel.sh)"; fi
 echo "----------------------------------------------"
-[ $AU != 0 ] && echo " Logs: tail -n 50 \$PREFIX/var/log/sv/pos-server/current"
+[ $AU != 0 ] && echo " Logs: tail -n 50 \~/pos-logs/pos-server.log"
 true
