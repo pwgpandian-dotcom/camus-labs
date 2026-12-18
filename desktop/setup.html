@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>POS Admin - Setup</title>
+<style>body{font:15px system-ui,"Segoe UI",sans-serif;background:#f1f5f9;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}
+.c{background:#fff;padding:28px;border-radius:12px;border:1px solid #e2e8f0;width:420px}input{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin:10px 0;box-sizing:border-box}
+button{background:#0f766e;color:#fff;border:0;border-radius:8px;padding:10px;width:100%;cursor:pointer}p{color:#64748b}#e{color:#b91c1c}</style></head>
+<body><div class="c"><h2>Connect to your POS server</h2><p>Enter the address where your server runs, e.g. https://pos.yourdomain.com or http://192.168.1.10:4000</p>
+<input id="u" placeholder="https://..." autofocus><button id="b">Connect</button><p id="e"></p></div>
+<script>
+document.getElementById('b').onclick = async () => {
+  try { await window.desktop.saveServer(document.getElementById('u').value); }
+  catch (err) { document.getElementById('e').textContent = err.message.replace(/^.*Error: /, ''); }
+};
+</script></body></html>

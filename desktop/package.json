@@ -1,0 +1,21 @@
+{
+  "name": "pos-admin-desktop",
+  "version": "1.0.0",
+  "description": "Windows desktop app for POS Admin (opens your POS server in its own window)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis zip --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.pos.admin",
+    "productName": "POS Admin",
+    "files": ["main.js", "preload.js", "setup.html"],
+    "win": { "target": ["nsis", "zip"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true }
+  }
+}
