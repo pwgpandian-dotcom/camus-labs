@@ -1,4 +1,4 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Termux:Boot runs this when the tablet starts.
+# Termux:Boot runs this when the tablet starts: wake lock + start the service supervisor.
 termux-wake-lock
-nohup bash "$HOME/pos-server/scripts/termux/start.sh" > /dev/null 2>&1 &
+. "$PREFIX/etc/profile.d/start-services.sh"

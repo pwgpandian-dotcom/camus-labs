@@ -10,7 +10,7 @@ PGDATA="$PREFIX/var/lib/postgresql"
 
 echo "==> 1/6 Installing Node.js, PostgreSQL, git"
 pkg update -y
-pkg install -y nodejs-lts postgresql git termux-api || pkg install -y nodejs postgresql git
+pkg install -y nodejs-lts postgresql git termux-api termux-services curl || pkg install -y nodejs postgresql git termux-services curl
 
 echo "==> 2/6 Getting the POS code"
 if [ -d "$APP_DIR/.git" ]; then
@@ -57,7 +57,8 @@ BACKUP_DIR=$HOME/storage/shared/POS-Backups
 ENV
 fi
 
-echo "==> 6/6 Auto-start when the tablet restarts (needs the Termux:Boot app)"
+echo "==> 6/6 Background services + auto-start when the tablet restarts (needs Termux:Boot)"
+bash scripts/termux/services.sh
 mkdir -p "$HOME/.termux/boot"
 cp scripts/termux/boot.sh "$HOME/.termux/boot/start-pos.sh"
 chmod +x "$HOME/.termux/boot/start-pos.sh" scripts/termux/*.sh
@@ -69,6 +70,7 @@ cat <<MSG
  Start the server now:      bash ~/pos-server/scripts/termux/start.sh
  Then open in Chrome:       http://localhost:4100   (Aurum POS)
                             http://localhost:4000   (Admin / reports)
- Move your old data:        bash ~/pos-server/scripts/termux/migrate-from-supabase.sh
+ Move your old data:        bash ~/pos-server/scripts/termux/migrate-from-supabase.sh 'DATABASE_URL'
+ Check everything:          bash ~/pos-server/scripts/termux/status.sh
 
 MSG
