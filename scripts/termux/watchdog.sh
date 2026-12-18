@@ -4,6 +4,7 @@
 #  - keeps the wake lock on
 #  - makes the daily backup at ~2:30 AM (or at first chance after)
 #  - warns in the log when storage is almost full
+export SVDIR="${SVDIR:-$PREFIX/var/service}"
 APP="$HOME/pos-server"
 FAIL_DB=0; FAIL_WEB=0
 STAMP="$HOME/.pos-last-backup"

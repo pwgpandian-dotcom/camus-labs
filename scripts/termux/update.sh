@@ -1,5 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Safe update: backup first, get new code, install, restart. Rolls back the code if the new version does not start.
+export SVDIR="${SVDIR:-$PREFIX/var/service}"
 set -e
 APP="$HOME/pos-server"; cd "$APP"
 echo "==> 1/4 Backup before update"; bash scripts/termux/backup.sh

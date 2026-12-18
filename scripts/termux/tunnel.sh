@@ -6,6 +6,7 @@
 #   bash tunnel.sh <TUNNEL_TOKEN>  -> fixed address (named Cloudflare tunnel, token from
 #                                     Cloudflare Zero Trust -> Networks -> Tunnels)
 #   bash tunnel.sh off             -> stop it
+export SVDIR="${SVDIR:-$PREFIX/var/service}"
 set -e
 SV="$PREFIX/var/service"; LOGS="$PREFIX/var/log/sv"
 if [ "$1" = "off" ]; then

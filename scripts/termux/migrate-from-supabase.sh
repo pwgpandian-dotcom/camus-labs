@@ -2,6 +2,7 @@
 # Copies all Aurum data (bills, menu, staff PINs, stock, expenses...) from Supabase into this tablet.
 # Easiest place to copy the URL: Vercel -> aurum-pos -> Settings -> Environment Variables -> DATABASE_URL (the eye icon).
 # Usage:  bash ~/pos-server/scripts/termux/migrate-from-supabase.sh 'postgresql://postgres.xxxx:PASSWORD@aws-0-ap-south-1.pooler.supabase.com:6543/postgres'
+export SVDIR="${SVDIR:-$PREFIX/var/service}"
 set -e
 RAW="$1"; SRC_SCHEMA="${SRC_SCHEMA:-pos}"; DEST_SCHEMA="${AURUM_SCHEMA:-aurum}"
 [ -z "$RAW" ] && { echo "Paste the Supabase database URL inside single quotes ' '"; exit 1; }
