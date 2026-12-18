@@ -31,17 +31,23 @@ curl -fsSL https://raw.githubusercontent.com/pwgpandian-dotcom/camus-labs/aurum-
 ```
 It installs Node.js + PostgreSQL, downloads the code, creates the database and settings, and sets auto-start.
 
-## 3. Move your existing data from Supabase (one time)
+## 3. Move your existing data (one time)
 A fresh tablet has **no branches and no staff, so no PIN works yet**. Your PINs come over with the data.
-1. Vercel → project **aurum-pos** → Settings → Environment Variables → `DATABASE_URL` → click the eye → copy.
-   (Or Supabase → Connect → **Session pooler** URI, port 5432.)
-2. In Termux (keep the single quotes):
+
+**Easy way (no password needed):**
+1. On the tablet, open Chrome → https://aurum-pos-red.vercel.app → log in with the **Owner PIN** → Settings → Data backup → **Download backup**. The file goes to the Download folder.
+2. In Termux:
 ```bash
-bash ~/pos-server/scripts/termux/migrate-from-supabase.sh 'PASTE_THE_URL_HERE'
+bash ~/pos-server/scripts/termux/import-backup.sh
 ```
-It pauses the server, copies all bills, menu, staff PINs, stock and expenses, starts the server again and prints the counts.
-You can run it again later; it replaces the tablet data with a fresh copy from Supabase.
-After the move, stop using the old Vercel site for billing, so bills are not split between two places.
+It finds the newest backup file, copies branches, staff PINs, menu, tables, orders, bills, KOTs and stock, and restarts the server.
+(Expenses / purchase entries are not in that file; enter recent ones again if needed.)
+
+**Full copy (if you have the Supabase database URL):**
+```bash
+bash ~/pos-server/scripts/termux/migrate-from-supabase.sh 'postgresql://...'
+```
+After the move, stop billing on the old Vercel site, so bills are not split between two places.
 
 ## 4. Start (runs in the background, nonstop)
 ```bash
