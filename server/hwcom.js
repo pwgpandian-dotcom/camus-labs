@@ -37,6 +37,7 @@ DropPort
 `;
 
 const ports = {};
+const health = {}; // port -> { ok: last time it answered, err: last error, errAt }
 
 function start(name) {
   const st = { name, proc: null, buf: '', waiting: [], chain: Promise.resolve(), alive: false };
@@ -73,9 +74,15 @@ function start(name) {
   return st;
 }
 
+function mark(name, r) {
+  const h = health[name] || (health[name] = {});
+  if (r === 'OK') h.ok = new Date().toISOString(); else { h.err = String(r).replace(/^ERR /, '').slice(0, 120); h.errAt = new Date().toISOString(); }
+}
+
 async function write(name, buf) {
   const st = ports[name] || start(name);
   const r = await st.send(Buffer.from(buf).toString('base64'), 60000);
+  mark(name, r);
   if (r !== 'OK') throw new Error(name + ' printer not reachable. Is it switched on and near the laptop? (' + r.replace(/^ERR /, '').slice(0, 160) + ')');
 }
 
@@ -85,9 +92,11 @@ function keepAlive(getPorts) {
     for (const n of getPorts()) {
       if (!/^COM\d{1,3}$/.test(n || '')) continue;
       const st = ports[n] || start(n);
-      st.send('PING', 30000).catch(() => {});
+      st.send('PING', 30000).then((r) => mark(n, r)).catch(() => {});
     }
   }, 40000).unref();
 }
 
-module.exports = { write, keepAlive };
+function status() { return JSON.parse(JSON.stringify(health)); }
+
+module.exports = { write, keepAlive, status };
