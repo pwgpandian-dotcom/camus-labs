@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camus POS live status</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+  :root { --bg:#f6f5fa; --card:#fff; --ink:#1b1530; --muted:#6b6880; --line:#e7e4ef; --ok:#12805c; --okbg:#e3f6ee; --warn:#9a6700; --warnbg:#fff4d6; --bad:#c81e3a; --badbg:#fde7eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14111f; --card:#1e1a2d; --ink:#f1eff8; --muted:#a6a2b8; --line:#2f2a44; --okbg:#123426; --warnbg:#3a2e0c; --badbg:#3d1520; --ok:#4fd3a0; --warn:#f2c14e; --bad:#ff7a90; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 18px 16px 40px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  h1 { font-size: 20px; margin: 0; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 10px 16px; font: 700 14px inherit; text-decoration: none; cursor: pointer; }
+  .wa { background: #25d366; color: #fff; } .call { background: #2a78d6; color: #fff; }
+  .overall { border-radius: 14px; padding: 14px 16px; font-weight: 800; font-size: 16px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 17px; margin: 0 0 4px; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); align-items: flex-start; }
+  .row:first-of-type { border-top: 0; }
+  .k { font-weight: 700; } .v { color: var(--muted); font-size: 13.5px; }
+  .pill { white-space: nowrap; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 12.5px; }
+  .ok { color: var(--ok); background: var(--okbg); } .warn { color: var(--warn); background: var(--warnbg); } .bad { color: var(--bad); background: var(--badbg); }
+  .dev { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
+  .err { color: var(--bad); font-size: 13px; margin-top: 2px; }
+  footer { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Camus POS live status</h1><div class="sub" id="upd">Loading…</div></div>
+    <div class="btns" id="help"></div>
+  </header>
+  <div id="out"></div>
+  <footer>Refreshes every 30 seconds. A device is "online" when its POS app checked in within the last 3 minutes. No sales amounts are shown on this page.</footer>
+</main>
+<script>
+(() => {
+  const key = new URLSearchParams(location.search).get('key') || '';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ago = (t, now) => { if (!t) return 'never'; const m = Math.round((now - new Date(t)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min ago' : Math.floor(m / 1440) + ' days ago'; };
+  const ist = (t) => t ? new Date(t).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+  const TYPES = { net: 'Wi-Fi printer', btn: 'Bluetooth printer', nusb: 'USB printer', usb: 'USB cable', ble: 'Bluetooth direct', wifi: 'Wi-Fi via RawBT', rawbt: 'RawBT app', serial: 'Bluetooth paired', hub: 'Laptop printers', station: 'Print station', system: 'Windows printer', same: 'Same as bill printer', none: 'Not printing here' };
+  const printerState = (p, seenAt) => {
+    if (!p) return { cls: 'warn', text: 'Not set' };
+    if (p.type === 'same' || p.type === 'none' || p.type === 'station' || p.type === 'hub') return { cls: 'ok', text: TYPES[p.type] };
+    const failing = p.errAt && (!p.ok || p.errAt > p.ok);
+    if (failing) return { cls: 'bad', text: 'Not answering', err: p.err + ' · since ' + ist(p.errAt) };
+    if (!p.ok) return { cls: 'warn', text: p.type === 'net' || p.type === 'btn' ? 'Not checked yet' : 'No live check' };
+    if (seenAt && new Date(seenAt) - new Date(p.ok) > 5 * 60e3) return { cls: 'warn', text: 'Last OK ' + ist(p.ok) };
+    return { cls: 'ok', text: 'Working' };
+  };
+  let problems = 0;
+  const device = (d, now) => {
+    const age = (now - new Date(d.at)) / 60000;
+    const on = age <= 3 ? { cls: 'ok', text: 'Online' } : age <= 10 ? { cls: 'warn', text: 'Not seen ' + Math.round(age) + ' min' } : { cls: 'bad', text: 'Offline' };
+    if (on.cls === 'bad') problems++;
+    const pr = (role, label) => {
+      const p = d.printers && d.printers[role]; const s = printerState(p, d.at);
+      if (s.cls === 'bad' && on.cls !== 'bad') problems++;
+      return `<div class="row"><div><div class="k">${label}</div><div class="v">${esc(p ? (p.name || TYPES[p.type] || p.type) : '')}${p && p.target ? ' · ' + esc(p.target) : ''}</div>${s.err && on.cls !== 'bad' ? `<div class="err">${esc(s.err)}</div>` : ''}</div><span class="pill ${on.cls === 'bad' ? 'warn' : s.cls}">${on.cls === 'bad' ? 'Unknown' : esc(s.text)}</span></div>`;
+    };
+    const lag = d.lagMs > 5000 ? `<div class="err">App was stuck for ${Math.round(d.lagMs / 1000)} s in the last minute</div>` : '';
+    return `<div class="dev"><div class="row"><div><div class="k">${esc(d.label || 'Device')} · ${esc(d.user || '')}</div><div class="v">Last check-in ${ago(d.at, now)}${d.visible === false ? ' · app in background' : ''}</div>${lag}</div><span class="pill ${on.cls}">${on.text}</span></div>${pr('bill', 'Bill printer')}${pr('kot', 'Kitchen (KOT) printer')}</div>`;
+  };
+  const load = async () => {
+    try {
+      const r = await fetch('/api/status?key=' + encodeURIComponent(key), { cache: 'no-store' });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Could not load status');
+      const now = new Date(j.now); problems = 0;
+      const recent = (b) => b.devices.filter((d) => now - new Date(d.at) < 7 * 864e5).sort((a, b) => new Date(b.at) - new Date(a.at));
+      const html = j.branches.map((b) => {
+        const devs = recent(b);
+        return `<section class="card"><h2>${esc(b.name)}</h2><div class="sub">Last bill ${ago(b.lastBill, now)} (${ist(b.lastBill)}) · Last KOT ${ago(b.lastKot, now)}</div>${devs.length ? devs.map((d) => device(d, now)).join('') : '<div class="dev v">No device has checked in yet. Open the POS app on the tablet once after the update.</div>'}</section>`;
+      }).join('');
+      $('out').innerHTML = `<div class="overall ${problems ? 'bad' : 'ok'}">${problems ? '⚠ ' + problems + ' problem' + (problems > 1 ? 's' : '') + ' right now' : '✓ Everything is working'}</div>` + html;
+      $('upd').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN');
+      const s = j.support || {};
+      if (s.phone) $('help').innerHTML = `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone)}?text=${encodeURIComponent('Camus POS status: ' + (problems ? problems + ' problem(s). ' : 'all OK. ') + location.href)}">WhatsApp ${esc(s.name || 'tech team')}</a><a class="btn call" href="tel:+${esc(s.phone)}">Call</a>`;
+    } catch (e) { $('upd').textContent = e.message + ' · retrying…'; }
+  };
+  load(); setInterval(load, 30e3);
+})();
+</script>
+</body>
+</html>
