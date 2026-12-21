@@ -274,3 +274,10 @@ CREATE TABLE IF NOT EXISTS attendance (
   updated_at TIMESTAMP DEFAULT LOCALTIMESTAMP,
   PRIMARY KEY (branch_id, day, staff_id)
 );
+
+-- Company name shown on the bill, and "GST bill" details (customer company) chosen per bill.
+ALTER TABLE branches ADD COLUMN IF NOT EXISTS legal_name VARCHAR(120) NOT NULL DEFAULT '';
+ALTER TABLE bills ADD COLUMN IF NOT EXISTS cust_company VARCHAR(120) NULL;
+ALTER TABLE bills ADD COLUMN IF NOT EXISTS cust_gstin VARCHAR(15) NULL;
+ALTER TABLE bills ADD COLUMN IF NOT EXISTS cust_address VARCHAR(255) NULL;
+ALTER TABLE bills ADD COLUMN IF NOT EXISTS hide_gst SMALLINT NOT NULL DEFAULT 0;
